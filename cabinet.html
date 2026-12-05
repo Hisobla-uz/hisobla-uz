@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hisobla.uz - Mening kreditlarim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;font-family:Arial;color:#172033}
+header{background:#fff;padding:20px;color:#1761e9;font-size:25px;font-weight:bold}
+main{max-width:750px;margin:auto;padding:20px}
+h1{font-size:27px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:20px;border-radius:15px;margin:12px 0}
+.small{color:#718096;font-size:14px}
+.amount{font-size:22px;font-weight:bold;color:#1761e9}
+button{background:#1761e9;color:white;border:0;padding:14px;border-radius:9px;font-size:16px;width:100%;margin-top:10px}
+input{width:100%;padding:14px;border:1px solid #ccd5e3;border-radius:9px;margin:8px 0}
+.tag{background:#e8f0ff;color:#1761e9;padding:6px 10px;border-radius:20px;font-size:12px}
+footer{text-align:center;color:#718096;padding:30px}
+</style>
+</head>
+<body>
+<header>Hisobla.uz</header>
+<main>
+<h1>Mening kreditlarim</h1>
+<p class="small">Shaxsiy moliyaviy kabinet</p>
+
+<div class="cards">
+<div class="card">
+<div class="small">Jami kreditlar</div>
+<div class="amount">2 ta</div>
+</div>
+<div class="card">
+<div class="small">Qolgan qarz</div>
+<div class="amount">15 mln so'm</div>
+</div>
+</div>
+
+<div class="card">
+<h3>🏦 Kreditlarim</h3>
+<p><b>Bank A — Demo kredit</b></p>
+<p class="small">Dastlabki summa: 10 000 000 so'm</p>
+<p class="small">Qolgan qarz: 6 000 000 so'm</p>
+<span class="tag">Sinov ma'lumoti</span>
+<hr>
+<p><b>Bank B — Demo kredit</b></p>
+<p class="small">Dastlabki summa: 12 000 000 so'm</p>
+<p class="small">Qolgan qarz: 9 000 000 so'm</p>
+<span class="tag">Sinov ma'lumoti</span>
+</div>
+
+<div class="card">
+<h3>🔎 Kreditni ID orqali qidirish</h3>
+<p class="small">Demo rejimida kredit ID raqamini kiriting.</p>
+<input id="creditId" placeholder="Kredit ID raqami">
+<button onclick="searchCredit()">Kreditni qidirish</button>
+<p id="result"></p>
+</div>
+
+<div class="card">
+<h3>📊 Kredit tahlili</h3>
+<p>Oylik to'lovlar</p>
+<p>Qolgan qarz</p>
+<p>To'lov jadvali</p>
+<p>Kredit grafiklari</p>
+<span class="tag">Demo rejimi</span>
+</div>
+</main>
+<footer>© 2026 Hisobla.uz</footer>
+
+<script>
+function searchCredit(){
+let id=document.getElementById('creditId').value.trim();
+let result=document.getElementById('result');
+if(!id){result.innerText='Kredit ID raqamini kiriting.';return;}
+result.innerText='Bu demo sahifa. Haqiqiy kredit ma’lumotlari hali ulanmagan.';
+}
+</script>
+</body>
+</html>

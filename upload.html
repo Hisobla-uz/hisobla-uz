@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisobla.uz — OCR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;font-family:Arial;color:#172033}
+header{background:white;padding:20px;color:#1761e9;font-size:25px;font-weight:bold}
+main{max-width:650px;margin:auto;padding:20px}
+.card{background:white;border-radius:18px;padding:22px;margin:18px 0}
+h1{font-size:26px}
+label{display:block;margin-top:17px;font-weight:bold}
+input,textarea{width:100%;padding:14px;margin-top:8px;border:1px solid #ccd5e3;border-radius:10px;font-size:16px}
+button{width:100%;padding:15px;background:#1761e9;color:white;border:0;border-radius:10px;font-size:17px;margin-top:16px}
+button:disabled{opacity:.5}
+.note{color:#718096;font-size:14px;line-height:1.5}
+.result{color:#1761e9;font-weight:bold;line-height:1.7}
+textarea{min-height:180px;resize:vertical}
+</style>
+</head>
+<body>
+<header>Hisobla.uz</header>
+<main>
+<h1>Kredit hujjatini o‘qish</h1>
+<p class="note">PDF yoki rasm yuklang. OCR hujjatdagi matnni ajratib beradi.</p>
+
+<div class="card">
+<h3>📄 Hujjatni tanlash</h3>
+<input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*">
+<p class="note" id="filename">Hali hujjat tanlanmagan.</p>
+<button id="ocrButton" onclick="readDocument()">Hujjatni OCR orqali o‘qish</button>
+<p class="result" id="status"></p>
+</div>
+
+<div class="card">
+<h3>📝 OCR natijasi</h3>
+<textarea id="ocrText" placeholder="O‘qilgan matn shu yerda chiqadi..."></textarea>
+<button onclick="copyText()">Matnni nusxalash</button>
+<button onclick="extractCredit()">Kredit ma’lumotlarini avtomatik ajratish</button>
+</div>
+
+<div class="card">
+<h3>💰 Kredit ma’lumotlari</h3>
+
+<label>Kredit summasi (so‘m)</label>
+<input type="number" id="amount" placeholder="Masalan: 100000000">
+
+<label>Yillik foiz (%)</label>
+<input type="number" id="rate" step="0.01" placeholder="Masalan: 24">
+
+<label>Muddat (oy)</label>
+<input type="number" id="months" placeholder="Masalan: 60">
+
+<label>Imtiyozli davr (oy)</label>
+<input type="number" id="grace" value="0">
+
+<button onclick="saveCredit()">Ma’lumotlarni saqlash</button>
+<button onclick="goToCalculator()">Kredit kalkulyatorida hisoblash</button>
+
+<p class="result" id="result"></p>
+</div>
+</main>
+
+<script>
+const file=document.getElementById("file");
+
+file.addEventListener("change",()=>{
+ document.getElementById("filename").innerText=
+ file.files.length ? "Tanlangan: "+file.files[0].name :
+ "Hali hujjat tanlanmagan.";
+ document.getElementById("status").innerText="";
+});
+
+async function readDocument(){
+ if(!file.files.length){
+  alert("Avval hujjat tanlang.");
+  return;
+ }
+
+ const button=document.getElementById("ocrButton");
+ const status=document.getElementById("status");
+ button.disabled=true;
+ status.innerText="Hujjat o‘qilmoqda, kuting...";
+
+ try{
+  const form=new FormData();
+  form.append("file",file.files[0]);
+
+  const response=await fetch("http://127.0.0.1:5000/ocr",{
+   method:"POST",
+   body:form
+  });
+
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error || "OCR xatosi");
+
+  document.getElementById("ocrText").value=data.text || "";
+  status.innerText=data.text ?
+   "Hujjat matni o‘qildi. Natijani tekshiring." :
+   "Matn topilmadi. Rasm sifatini tekshiring.";
+
+ }catch(error){
+  status.innerText="Xatolik: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function copyText(){
+ const text=document.getElementById("ocrText");
+ if(!text.value){
+  alert("Nusxalash uchun matn yo‘q.");
+  return;
+ }
+ text.select();
+ document.execCommand("copy");
+ alert("Matn nusxalandi.");
+}
+
+
+function extractCredit(){
+ const text=document.getElementById("ocrText").value;
+ if(!text.trim()){
+  alert("Avval hujjatni OCR orqali o‘qing.");
+  return;
+ }
+
+ function findNumber(pattern){
+  const match=text.match(pattern);
+  if(!match) return null;
+  return Number(match[1].replace(/[^\d,\.]/g,"").replace(",","."));
+ }
+
+ const amount=findNumber(/(?:kredit\s*(?:summasi|miqdori)|qarz\s*summasi|ajratilgan\s*mablag‘)\s*[:\-]?\s*([\d\s.,]+)/i);
+ const rate=findNumber(/(?:yillik\s*(?:foiz|stavka)|foiz\s*stavkasi|foiz)\s*[:\-]?\s*([\d]+(?:[.,]\d+)?)\s*%?/i);
+ const months=findNumber(/(?:kredit\s*muddati|muddat)\s*[:\-]?\s*(\d+)\s*(?:oy|oyga)/i);
+ const grace=findNumber(/(?:imtiyozli\s*davr|imtiyozli\s*muddat)\s*[:\-]?\s*(\d+)\s*oy/i);
+
+ let found=0;
+ if(amount && amount>0){
+  document.getElementById("amount").value=amount;
+  found++;
+ }
+ if(rate!==null && rate>=0 && rate<=100){
+  document.getElementById("rate").value=rate;
+  found++;
+ }
+ if(months && months>0){
+  document.getElementById("months").value=months;
+  found++;
+ }
+ if(grace!==null && grace>=0){
+  document.getElementById("grace").value=grace;
+  found++;
+ }
+
+ document.getElementById("result").innerText=
+ found ? found+" ta qiymat topildi. Hisoblashdan oldin ularni hujjat bilan solishtiring." :
+ "Ma’lumotlar topilmadi. OCR matnini tekshiring yoki maydonlarni qo‘lda to‘ldiring.";
+}
+
+
+function goToCalculator(){
+ const amount=Number(document.getElementById("amount").value);
+ const rate=Number(document.getElementById("rate").value);
+ const months=Number(document.getElementById("months").value);
+ const grace=Number(document.getElementById("grace").value);
+
+ if(!amount || amount<=0 || !months || months<=0 ||
+    rate<0 || rate>100 || grace<0 ||
+    grace>=months || !Number.isInteger(months) ||
+    !Number.isInteger(grace)){
+  alert("Kredit ma’lumotlarini tekshiring.");
+  return;
+ }
+
+ const data={amount,rate,months,grace};
+ localStorage.setItem("hisobla_credit_to_calculate",JSON.stringify(data));
+ window.location.href="index.html?open=loan";
+}
+
+function saveCredit(){
+ const amount=Number(document.getElementById("amount").value);
+ const rate=Number(document.getElementById("rate").value);
+ const months=Number(document.getElementById("months").value);
+ const grace=Number(document.getElementById("grace").value);
+
+ if(!amount || !months || rate<0 || !Number.isFinite(rate) ||
+ grace<0 || grace>=months){
+  document.getElementById("result").innerText=
+  "Ma’lumotlarni tekshiring va qayta kiriting.";
+  return;
+ }
+
+ const data={amount,rate,months,grace};
+ localStorage.setItem("hisobla_credit",JSON.stringify(data));
+
+ document.getElementById("result").innerText=
+ "Ma’lumotlar muvaffaqiyatli saqlandi!";
+}
+</script>
+</body>
+</html>
