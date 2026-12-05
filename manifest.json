@@ -1,0 +1,11 @@
+{
+  "name": "Hisobla.uz",
+  "short_name": "Hisobla",
+  "description": "Kredit, devor va yoqilg‘i hisoblagichlari",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait"
+}
